@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/widgets/project_card.dart';
@@ -17,6 +18,11 @@ class MyHomePage extends StatelessWidget {
       name: 'Lihat Proyek',
       icon: Icons.folder_open,
       color: Colors.indigo,
+    ),
+    ItemHomepage(
+      name: 'Lihat Pengalaman',
+      icon: Icons.folder_open,
+      color: Color.fromARGB(255, 143, 44, 168),
     ),
     ItemHomepage(
       name: 'Tambah Pengalaman',
@@ -113,6 +119,13 @@ class MyHomePage extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                 builder: (context) => const ProjectFormPage(),
+                              ),
+                            );
+                          } else if (item.name == "Lihat Pengalaman") {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const ExperienceListScreen(),
                               ),
                             );
                           } else if (item.name == "Tambah Pengalaman") {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
@@ -30,16 +31,6 @@ class LeftDrawer extends StatelessWidget {
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Kamu berhasil logout.')));
   }
-
-  // void _openForm(BuildContext context, Widget page) {
-  //   final navigator = Navigator.of(context);
-  //   navigator.pop(); // Tutup drawer
-  //   navigator.push(
-  //     MaterialPageRoute<void>(
-  //       builder: (_) => page,
-  //     ),
-  //   );
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +84,18 @@ class LeftDrawer extends StatelessWidget {
                 context,
                 MaterialPageRoute<void>(
                   builder: (_) => const ProjectListScreen(),
+                ),
+              );
+            },
+          ), ListTile(
+            leading: const Icon(Icons.folder_open),
+            title: const Text('Lihat Pengalaman'),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const ExperienceListScreen(),
                 ),
               );
             },
