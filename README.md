@@ -1,3 +1,5 @@
+[![CI](https://github.com/rahelaruan91/myportofolio_mobile/actions/workflows/main.yaml/badge.svg?branch=main)](https://github.com/rahelaruan91/myportofolio_mobile/actions/workflows/main.yaml)
+
 ## Tugas 7
 
 1. **Apa itu widget tree dan bagaimana hubungan parent-child bekerja?**  
@@ -72,3 +74,20 @@
 - **Bagian yang dibantu AI:** Rancangan halaman Experience, validator untuk field yang dibuat, date picker, serta pada saat debugging.
 - **Batasan dan pemeriksaan:** AI tidak menjalankan aplikasi di perangkat saya. Saya mencocokkan field dengan model Experience dan brief, menjalankan `flutter analyze`, lalu mencoba validasi, dialog, drawer, dan tampilan layar sempit secara manual.
 - **Perubahan manual:** Saya meninjau kode terhadap struktur proyek, mempertahankan bagian Experience dari model yang saya buat pada versi website, dan menambahkan status “Masih berlangsung” serta kontrol hapus tanggal selesai.
+
+### Tugas 9
+
+1. `@JsonSerializable(fieldRename: FieldRename.snake)` memetakan nama properti Dart ke nama JSON DRF seperti `categoryLabel` ke `category_label`. `@JsonKey(includeToJson: false)` mencegah ID buatan server ikut terkirim saat POST. Dengan demikian, POST tidak mengirim ID palsu yang dapat bertentangan dengan ID UUID dari Django.
+
+2. Future diinisialisasi dalam `initState()` supaya rebuild UI tidak mengirim permintaan GET berulang. `ApiException` membawa status HTTP, sehingga layar dapat membedakan sesi kedaluwarsa (401), izin ditolak (403), dan kegagalan lain; `null` akan menyembunyikan penyebab kegagalannya.
+
+3. `SessionAuthentication` memakai session cookie dan CSRF, cocok untuk halaman web Django. Aplikasi Flutter menggunakan `TokenAuthentication` melalui header `Authorization`, sehingga tidak bergantung pada cookie browser. Backend tetap mendukung SessionAuthentication karena situs portofolio web masih menggunakannya.
+
+4. Job `build` menjalankan code generation, format, analyzer, dan pemeriksaan test melalui `very_good_workflows`. Job `build_apk` menunggu `build` lulus, membuat APK release, lalu mengunggah artefak `app-release-apk`. File `.g.dart` diabaikan Git karena dihasilkan otomatis; CI menjalankan generator sebelum analisis dan build.
+
+#### Penggunaan AI untuk Tugas 9
+
+- Alat: Codex (GPT-6).
+- Strategi: Saya mencoba mengerjakan sesuai tutorial ke-10 sejauh yang saya bisa, jika sudah buntu, saya meminta bantuan AI untuk memberikan saya perbaikan kode.
+- Bagian yang dibantu: Rancangan model JSON,  autentikasi pada form, penanganan error, dan contoh test.
+- Batasan dan verifikasi: AI tidak menjalankan aplikasi pada emulator saya atau memverifikasi deployment. Saya memeriksa perubahan dari sisi format, analyzer, test, serta uji manual yang disarankan sebelum menyatakan fitur berfungsi.
