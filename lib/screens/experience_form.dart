@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
+import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/services/api_client.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:provider/provider.dart';
 
 class ExperienceFormPage extends StatefulWidget {
   const ExperienceFormPage({super.key});
@@ -24,6 +29,7 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
   String _description = '';
   String _category = '';
   DateTime? _endedAt;
+  bool _isSubmitting = false;
 
   String _formatDate(DateTime date) {
     final day = date.day.toString().padLeft(2, '0');
@@ -47,58 +53,75 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
     }
   }
 
-  void _showSummary() {
-    final formState = _formKey.currentState;
+  Future<void> _submitExperience() async {
+  final form = _formKey.currentState;
+  if (form == null || !form.validate()) return;
+  form.save();
 
-    if (formState == null || !formState.validate()) {
-      return;
-    }
+  final allowed = await ensureLoggedIn(context);
+  if (!mounted || !allowed) return;
 
-    formState.save();
+  final token = context.read<AuthState>().token;
+  if (token == null) return;
 
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Ringkasan Pengalaman'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Judul: $_title'),
-                const SizedBox(height: 8),
-                Text('Deskripsi: $_description'),
-                const SizedBox(height: 8),
-                Text('Kategori: ${_categories[_category] ?? _category}'),
-                const SizedBox(height: 8),
-                Text(
-                  'Tanggal selesai: '
-                  '${_endedAt == null ? 'Masih berlangsung' : _formatDate(_endedAt!)}',
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                _formKey.currentState?.reset();
+  setState(() => _isSubmitting = true);
 
-                setState(() {
-                  _title = '';
-                  _description = '';
-                  _category = '';
-                  _endedAt = null;
-                });
-              },
-              child: const Text('Tutup'),
-            ),
-          ],
-        );
-      },
+  try {
+    final endedAtUtc = _endedAt == null
+        ? null
+        : DateTime.utc(_endedAt!.year, _endedAt!.month, _endedAt!.day);
+
+    await context.read<ApiClient>().createExperience(
+      Experience(
+        title: _title,
+        description: _description,
+        category: _category,
+        endedAt: endedAtUtc,
+      ),
+      token: token,
     );
+
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Pengalaman berhasil ditambahkan'),
+        content: Text('“$_title” sudah tersimpan di server.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Kembali'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted) return;
+    Navigator.pop(context, true);
+  } on ApiException catch (error) {
+    if (!mounted) return;
+
+    if (error.statusCode == 401) {
+      await context.read<AuthState>().logout();
+      if (!mounted) return;
+      await ensureLoggedIn(context);
+    } else {
+      final message = error.statusCode == 403
+          ? 'Akun ini tidak berhak menambahkan pengalaman.'
+          : 'Gagal menyimpan pengalaman (HTTP ${error.statusCode}).';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    }
+  } catch (_) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Tidak dapat terhubung ke server.')),
+    );
+  } finally {
+    if (mounted) setState(() => _isSubmitting = false);
   }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -224,15 +247,17 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
                   },
                 ),
                 const SizedBox(height: 24),
+                
                 ElevatedButton.icon(
-                  onPressed: _showSummary,
-                  icon: const Icon(Icons.save),
-                  label: const Text('Simpan'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.indigo,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                  ),
+                  onPressed: _isSubmitting ? null : _submitExperience,
+                  icon: _isSubmitting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.save),
+                  label: Text(_isSubmitting ? 'Menyimpan...' : 'Simpan'),
                 ),
               ],
             ),
